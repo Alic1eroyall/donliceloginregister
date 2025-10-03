@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="loogooo.PNG" type="image/png">
+<title>Donlice Register/Login</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, #ff004d, #6a00ff);
+        font-family: Arial, sans-serif;
+        color: white;
+    }
+
+    .container {
+        background: rgba(50,50,50,0.85);
+        padding: 30px;
+        border-radius: 15px;
+        width: 320px;
+        text-align: center;
+    }
+
+    .logo {
+        margin-bottom: 15px;
+    }
+
+    #logo-img {
+        width: 80px;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+        border-radius: 10px;
+    }
+
+    h1 { margin: 0; font-size: 24px; }
+    p { margin: 5px 0 20px 0; font-size: 14px; }
+    input { width: 100%; padding: 10px; margin: 5px 0 15px 0; border: none; border-radius: 8px; }
+    button { width: 100%; padding: 10px; border: none; border-radius: 8px; background-color: #ff3366; color: white; font-weight: bold; cursor: pointer; }
+    button:hover { background-color: #ff6699; }
+    .switch { font-size: 12px; margin-top: 10px; }
+    .switch a { color: #00ffff; text-decoration: none; font-weight: bold; cursor: pointer; }
+    .keycode { margin-top: 15px; font-weight: bold; font-size: 16px; word-break: break-all; }
+</style>
+</head>
+<body>
+<div class="container" id="auth-container">
+    <!-- Logo alanı -->
+    <div class="logo">
+        <img src="loogooo.PNG" alt="Logo" id="logo-img">
+    </div>
+
+    <h1>Donlice Premium </h1>
+    <p id="auth-text">Lütfen Premium Hesabına Giriş Yap</p>
+
+    <input type="text" id="username" placeholder="Kullanıcı Adınız">
+    <input type="password" id="password" placeholder="Şifreniz">
+    <button id="login-btn">Giriş Yap</button>
+
+    <div class="switch">
+        Hesabınız yok mu? <a href="#" id="show-register">Kayıt olun</a>
+    </div>
+
+    <div class="keycode" id="keycode"></div>
+</div>
+
+<script>
+    const loginBtn = document.getElementById('login-btn');
+    const keycodeEl = document.getElementById('keycode');
+    const switchLink = document.getElementById('show-register');
+    const authText = document.getElementById('auth-text');
+
+    let isLogin = true;
+
+    // Basit kullanıcı veritabanı
+    const users = [
+        { username: "gece", password: "1234" },
+        { username: "kanka", password: "abcd" }
+    ];
+
+    function generateKey() {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let code = '';
+        for (let i = 0; i < 10; i++) {
+            code += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return code;
+    }
+
+    // Giriş/Kayıt butonuna tıklandığında
+    loginBtn.addEventListener('click', () => {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        if (!username || !password) {
+            keycodeEl.textContent = "Lütfen tüm alanları doldurun!";
+            keycodeEl.style.color = "#ff3333";
+            return;
+        }
+
+        if (isLogin) {
+            // Giriş kontrolü
+            const user = users.find(u => u.username === username && u.password === password);
+            if (!user) {
+                keycodeEl.textContent = "Hesap bilgileri yanlış!";
+                keycodeEl.style.color = "#ff3333";
+                return;
+            }
+        } else {
+            // Kayıt işlemi
+            const exists = users.find(u => u.username === username);
+            if (exists) {
+                keycodeEl.textContent = "Bu kullanıcı adı zaten kayıtlı!";
+                keycodeEl.style.color = "#ff3333";
+                return;
+            }
+            users.push({ username, password });
+        }
+
+        // Anahtar kodu üret ve göster
+        const key = generateKey();
+        keycodeEl.textContent = "Anahtar Kodunuz: " + key;
+        keycodeEl.style.color = "#00ff00";
+    });
+
+    // Kayıt / Giriş linkine tıklayınca menüyü değiştir
+    switchLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        isLogin = !isLogin;
+
+        if (isLogin) {
+            authText.textContent = "Lütfen Premium Hesabına Giriş Yap";
+            loginBtn.textContent = "Giriş Yap";
+            switchLink.textContent = "Kayıt olun";
+        } else {
+            authText.textContent = "Lütfen Kayıt Ol ";
+            loginBtn.textContent = "Kayıt Ol";
+            switchLink.textContent = "Giriş yap";
+        }
+
+        // Mesaj kutusunu temizle
+        keycodeEl.textContent = "";
+    });
+</script>
+</body>
+</html>
